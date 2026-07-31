@@ -348,8 +348,20 @@
   /* order[last] is the card on top of the pile */
   let order = [];
 
+  const VISIBLE_DEPTH = 4; // deeper cards are hidden behind the pile anyway
+
+  function shuffle(list) {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
   function buildDeck() {
-    order = (C.galleryPhotos || ['', '', '']).map((url, id) => ({ id, url }));
+    const photos = C.galleryPhotos && C.galleryPhotos.length ? C.galleryPhotos : ['', '', ''];
+    order = shuffle(photos).map((url, id) => ({ id, url }));
     renderDeck();
   }
 
@@ -359,16 +371,21 @@
 
     order.forEach((photo, i) => {
       const depth = order.length - 1 - i;
+      if (depth > VISIBLE_DEPTH) return; // keeps the DOM light with a big pile
+
+      // clamp the offset so a tall stack doesn't shrink itself into nothing
+      const d = Math.min(depth, 3);
       const top = depth === 0;
       const card = document.createElement('div');
       card.className = 'card';
       card.style.zIndex = String(i);
       card.style.transform =
-        `translateY(${depth * 12}px) scale(${1 - depth * 0.05}) ` +
+        `translateY(${d * 12}px) scale(${1 - d * 0.05}) ` +
         `rotate(${top ? 0 : i % 2 === 0 ? -4 : 4}deg)`;
 
+      // encodeURI keeps spaces/brackets in filenames from breaking the src
       const inner = photo.url
-        ? `<img src="${photo.url}" alt="">`
+        ? `<img src="${encodeURI(photo.url).replace(/"/g, '%22')}" alt="">`
         : `<div class="card__ph">${ART.camera()}<span>Photo Placeholder</span></div>`;
       card.innerHTML = `<div class="card__frame">${inner}</div><p class="card__cap">(swipe)</p>`;
 
@@ -466,39 +483,78 @@
   /* ── background music ─────────────────────────────────────── */
 
   const bgm = $('#bgm');
+  const TARGET_VOL = 0.5;
   let musicOn = false;
+  let musicDead = false;
+  let fadeTimer = null;
 
-  function setMusic(on) {
+  function setMusicLabel(on) {
     musicOn = on;
     $('#musicBtn').setAttribute('aria-pressed', String(on));
     $('#musicLabel').textContent = on ? 'MUSIC ON' : 'MUSIC OFF';
   }
 
+  /* ease the volume rather than slamming it on/off */
+  function fadeTo(target, done) {
+    clearInterval(fadeTimer);
+    const step = (target - bgm.volume) / 22;
+    if (step === 0) return done && done();
+
+    fadeTimer = setInterval(() => {
+      const next = bgm.volume + step;
+      const arrived = step > 0 ? next >= target : next <= target;
+      bgm.volume = Math.min(1, Math.max(0, arrived ? target : next));
+      if (arrived) {
+        clearInterval(fadeTimer);
+        if (done) done();
+      }
+    }, 55);
+  }
+
+  function startMusic() {
+    if (musicDead) return Promise.reject(new Error('no track'));
+    bgm.volume = 0;
+    return bgm.play().then(() => {
+      setMusicLabel(true);
+      fadeTo(TARGET_VOL);
+    });
+  }
+
+  function stopMusic() {
+    setMusicLabel(false);
+    fadeTo(0, () => bgm.pause());
+  }
+
+  function markNoTrack() {
+    musicDead = true;
+    setMusicLabel(false); // resets the label, so say our piece afterwards
+    $('#musicBtn').classList.add('is-muted');
+    $('#musicLabel').textContent = 'NO TRACK';
+  }
+
   function initMusic() {
-    if (!C.musicFile) return; // no track supplied — the button just stays quiet
+    if (!C.musicFile) return markNoTrack();
+
     bgm.src = C.musicFile;
+    bgm.volume = 0;
+    bgm.addEventListener('error', markNoTrack);
+    bgm.load();
 
-    const tryPlay = () => bgm.play().then(() => setMusic(true)).catch(() => {});
-    tryPlay();
-
-    // browsers block autoplay until the first gesture; catch it once
-    const onFirstTouch = () => {
-      bgm.play().then(() => {
-        setMusic(true);
-        window.removeEventListener('pointerdown', onFirstTouch);
-      }).catch(() => {});
-    };
-    window.addEventListener('pointerdown', onFirstTouch);
+    // autoplay is blocked until the first gesture — try anyway, then wait for one
+    startMusic().catch(() => {
+      const onFirstGesture = () => {
+        startMusic()
+          .then(() => window.removeEventListener('pointerdown', onFirstGesture))
+          .catch(() => {});
+      };
+      window.addEventListener('pointerdown', onFirstGesture);
+    });
   }
 
   $('#musicBtn').addEventListener('click', () => {
-    if (!C.musicFile) return setMusic(false);
-    if (musicOn) {
-      bgm.pause();
-      setMusic(false);
-    } else {
-      bgm.play().then(() => setMusic(true)).catch(() => setMusic(false));
-    }
+    if (musicDead) return;
+    if (musicOn) stopMusic();
+    else startMusic().catch(() => setMusicLabel(false));
   });
 
   /* ── navigation ───────────────────────────────────────────── */

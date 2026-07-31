@@ -326,6 +326,16 @@ body[data-scene='8'] {
   transform: scale(0.95);
 }
 
+/* no audio file dropped in yet — the button goes quiet rather than lying */
+.chip.is-muted {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.chip.is-muted:active {
+  transform: none;
+}
+
 .chip__icon {
   width: 0.85rem;
   height: 0.85rem;

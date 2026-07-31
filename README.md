@@ -32,20 +32,18 @@ Arrow keys also move between scenes.
 Everything editable lives in **`config.js`** — names, the reasons, the jar notes,
 the letter, the song link, the closing line. Edit, save, refresh.
 
-**Photos** — drop images into `photos/`, then list them:
+**Photos** — four are already wired into `galleryPhotos`. Add or swap any time;
+spaces and brackets in filenames are handled. The last entry sits on top of the pile.
 
-```js
-galleryPhotos: ['photos/1.jpg', 'photos/2.jpg', 'photos/3.jpg'],
-```
+**Background music** — one thing is still missing: the audio file.
 
-**Background music** — put an `.mp3` next to `index.html` and set:
+Put your copy of the song at **`music/fell-in-love.mp3`** and it plays on loop,
+fading in on the first tap. Any format works (`.m4a`, `.ogg`, `.wav`) — just
+match the name in `musicFile`.
 
-```js
-musicFile: 'our-song.mp3',
-```
-
-Leave it as `''` and the music button just stays quiet. Browsers block autoplay
-until the first tap, so the track starts on the first interaction.
+Until that file exists the button reads **NO TRACK** and stays quiet; nothing
+else changes. Browsers block autoplay until the first gesture, so the song
+begins the moment Unnati taps anywhere.
 
 ## Deploying
 

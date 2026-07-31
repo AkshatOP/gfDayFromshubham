@@ -8,7 +8,7 @@ window.LOVE_CONFIG = {
   /* ── scene 1 · the award ─────────────────────────────────────── */
   awardSubtitle: 'this award is presented to:',
   awardTitle: 'BEST GIRLFRIEND AWARD',
-  awardName: 'Unnati Mishra',
+  awardName: 'Unnati - Sunshine',
   awardMessage:
     'Of all the good things that have ever happened to me, you are far and away my favourite. ' +
     'Thank you for your patience, your chaos, your kindness — and for making even the most ' +
@@ -39,10 +39,11 @@ window.LOVE_CONFIG = {
   ],
 
   /* ── scene 4 · the song ──────────────────────────────────────── */
-  musicTitle: 'Until I Found You',
+  musicTitle: 'Fell In Love',
   musicSubtitle: '“A song that reminds me of you”',
-  // Paste any full YouTube link here — the artwork is pulled automatically.
-  songUrl: 'https://youtu.be/GxldQ9eX2wo',
+  // Paste the full YouTube link for the song here and the artwork is pulled in
+  // automatically. Left empty, the card falls back to its own heart artwork.
+  songUrl: '',
 
   /* ── scene 5 · the letter (types itself out) ─────────────────── */
   letterMessage:
@@ -54,10 +55,24 @@ window.LOVE_CONFIG = {
 
   /* ── scene 6 · memories ──────────────────────────────────────── */
   galleryTitle: 'Our Beautiful Memories',
-  // Drop your images into the photos/ folder, then list them here, e.g.
-  //   galleryPhotos: ['photos/1.jpg', 'photos/2.jpg', 'photos/3.jpg'],
-  // Leave a slot as '' to keep the pretty placeholder card.
-  galleryPhotos: ['', '', ''],
+  // Every photo in photos/ — the deck reshuffles into a random order each
+  // time the page loads (and on replay), so it never plays the same twice.
+  galleryPhotos: [
+    'photos/WhatsApp Image 2026-08-01 at 3.16.10 AM (1).jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.16.10 AM (2).jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.16.10 AM.jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.16.11 AM (1).jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.16.11 AM.jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.16.12 AM (1).jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.16.12 AM (2).jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.16.12 AM (3).jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.16.12 AM.jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.17.03 AM (1).jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.17.03 AM (2).jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.17.03 AM.jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.18.01 AM.jpeg',
+    'photos/WhatsApp Image 2026-08-01 at 3.18.23 AM.jpeg',
+  ],
 
   /* ── scene 7 · kisses ────────────────────────────────────────── */
   kissMessage: 'Tap anywhere to send a kiss 💋',
@@ -66,8 +81,9 @@ window.LOVE_CONFIG = {
   closingMessage: 'Happy Girlfriend’s Day, Unnati. I love you — today, tomorrow, and always.',
   signOff: 'made with love by Shubham Mishra',
 
-  /* ── background music (optional) ─────────────────────────────── */
-  // Drop an .mp3 next to index.html and put its filename here.
-  // Leave it as '' and the music button simply stays quiet.
-  musicFile: '',
+  /* ── background music ────────────────────────────────────────── */
+  // Drop your copy of the song into music/ named exactly this and it plays on
+  // loop, fading in on the first tap. Any .mp3 / .m4a / .ogg works — just match
+  // the filename here. Set to '' to turn background music off entirely.
+  musicFile: 'music/fell-in-love.mp3',
 };
